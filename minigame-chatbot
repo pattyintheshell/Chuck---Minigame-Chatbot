@@ -1,0 +1,367 @@
+import time
+import random
+
+bot_name = "Chuck"
+games = ["Guess the Number", "Rock, Paper, Scissors", "Tic Tac Toe", "Math Quiz"]
+
+# Function: Greet User
+def greet_user():
+    user_name = input("Hello! What's your name? ")
+    time.sleep(1)
+    print(f"\nNice to meet you, {user_name}! I am {bot_name}, a chatbot for playing minigames. :-)")
+    time.sleep(1)
+    return user_name
+
+# Function: Show Games
+def show_games(games):
+    for i, game in enumerate(games, 1):
+        print(f"{i}. {game}")
+    time.sleep(1)
+
+# Function: Choose a Game
+def choose_game():
+    game_choice = input("Which game would you like to play? (type 1,2,3,4): ").strip()
+    time.sleep(1)
+
+    if game_choice == "1":
+        return "guess the number"
+    elif game_choice == "2":
+        return "rock, paper, scissors"
+    elif game_choice == "3":
+        return "tic tac toe"
+    elif game_choice == "4":
+        return "math quiz"
+
+# Function: Play Again?
+def play_again_prompt():
+    time.sleep(1)
+    play_again = input("\nDo you want to play again? (yes/no) ").lower()
+    time.sleep(1)
+    return play_again
+
+# Function: Show Score
+def show_score(user_name, total_user_score, total_bot_score, is_final=False):
+    if is_final:
+        print(f"\n\nFinal total score:")
+        time.sleep(1)
+        print(f"{user_name}: {total_user_score}")
+        print(f"{bot_name}: {total_bot_score}")
+        time.sleep(1)
+    else:
+        print(f"\nTotal score so far:")
+        time.sleep(1)
+        print("Calculating...")
+        time.sleep(3)
+        print(f"{user_name}: {total_user_score}")
+        print(f"{bot_name}: {total_bot_score}")
+        time.sleep(1)
+
+        if total_user_score > total_bot_score:
+            print(f"{user_name} is currently leading")
+        elif total_user_score < total_bot_score:
+            print(f"{bot_name} is currently leading")
+        else:
+            print("It's currently a tie!")
+        time.sleep(1)
+
+# Function: Round Result - Rock, Paper, Scissors
+def round_result_rps(user_choice, bot_choice):
+    if user_choice == bot_choice:
+        return "tie"
+    elif (user_choice == "rock" and bot_choice == "scissors") or \
+         (user_choice == "scissors" and bot_choice == "paper") or \
+         (user_choice == "paper" and bot_choice == "rock"):
+        return "win"
+    else:
+        return "lose"
+
+# Function: Play Game - Rock, Paper, Scissors
+def play_rps(user_name, total_user_score, total_bot_score, max_rounds):
+    rounds = 0
+    user_score = 0
+    bot_score = 0
+
+    print(f"\n\nCool, let's do {max_rounds} rounds.")
+    time.sleep(1)
+
+    while rounds < max_rounds:
+        print(f"\nRound {rounds + 1}: Let's go!")
+        time.sleep(1)
+        print("Three...")
+        time.sleep(1)
+        print("Two...")
+        time.sleep(1)
+        print("One...")
+        time.sleep(1)
+
+        user_choice_rps = input("Rock, paper, or scissors: ").lower()
+        time.sleep(1)
+
+        choices_rps = ["rock", "paper", "scissors"]
+        bot_choice_rps = random.choice(choices_rps)
+        print(f"\n{bot_name} chose: {bot_choice_rps}")
+        time.sleep(1)
+
+        result = round_result_rps(user_choice_rps, bot_choice_rps)
+
+        if result == "tie":
+            print("It's a tie!")
+        elif result == "win":
+            print(f"{user_name} wins this round!")
+            user_score += 1
+        else:
+            print(f"{bot_name} wins this round!")
+            bot_score += 1
+        time.sleep(1)
+
+        rounds += 1
+
+    print("\nMatch score:")
+    time.sleep(1)
+    print("Calculating...")
+    time.sleep(3)
+    print(f"{user_name}\t{user_score}")
+    print(f"{bot_name}\t{bot_score}")
+    time.sleep(1)
+
+    if user_score > bot_score:
+        print(f"\nCongratulations {user_name}, you won the match!")
+        time.sleep(1)
+        print("\nWell played, human! ;-)")
+        time.sleep(1)
+        total_user_score += 1
+    elif user_score < bot_score:
+        print(f"\n{bot_name} wins the match.")
+        time.sleep(1)
+        print("\nBetter luck next time, human! ;-)")
+        time.sleep(1)
+        total_bot_score += 1
+    else:
+        print("\nIt's a tie match!")
+        time.sleep(1)
+        print(f"Well played, human! :-)")
+        time.sleep(1)
+
+    return total_user_score, total_bot_score
+
+# Function: Play Game - Guess the Number
+def play_guess_the_number(user_name, total_user_score, total_bot_score, numbers, max_tries):
+    print(f"\n\nNice! Okay, let me think of a number. Hm...")
+    time.sleep(3)
+    secret_number = random.choice(numbers)
+    print(f"Ready. You have {max_tries} tries to guess my secret number between 1 and 10.")
+    time.sleep(1)
+
+    attempts = 0
+    while attempts < max_tries:
+        time.sleep(1)
+        prompt = "\nTake a guess: " if attempts == 0 else "\nNo, guess again: " if attempts == 1 else "\nWrong, this is your last guess: "
+        print(prompt, end="")
+        user_number = int(input())
+        attempts += 1
+
+        if user_number == secret_number:
+            print("\n\nYou guessed it. Congratulations!")
+            total_user_score += 1
+            time.sleep(1)
+            break
+        elif attempts == max_tries:
+            time.sleep(1)
+            print(f"\n\nSorry, you've used all {max_tries} attempts. The secret number was {secret_number}.")
+            time.sleep(1)
+
+    print(f"Now I want to play as well! I'll try to guess your secret number, {user_name}.")
+    time.sleep(1)
+
+    attempts = 0
+    available_numbers = list(numbers)
+
+    while attempts < max_tries and available_numbers:
+        bot_number = random.choice(available_numbers)
+        prompt = f"\nHm... Is it {bot_number}?" if attempts == 0 else f"\nIs it maybe {bot_number}?" if attempts == 1 else f"\nOkay, last guess... I say {bot_number}?"
+        bot_number_correct = input(prompt + " (yes/no) ")
+        time.sleep(1)
+        attempts += 1
+        available_numbers.remove(bot_number)
+
+        if bot_number_correct.lower() == "yes":
+            print("\n\nYes, I guessed it!")
+            total_bot_score += 1
+            time.sleep(1)
+            break
+        elif attempts == max_tries and bot_number_correct.lower() == "no":
+            secret_number_user = input(f"\n\nOh no, I've used all my {max_tries} attempts. What was your secret number? ")
+            time.sleep(1)
+            print(f"\nSo close! :-(")
+            time.sleep(1)
+            break
+
+    return total_user_score, total_bot_score
+
+# Function: Play Game - Tic Tac Toe
+def play_tic_tac_toe(user_name, total_user_score, total_bot_score):
+    print("\n\nGreat! Let's play Tic Tac Toe!")
+    time.sleep(1)
+
+    def print_board(board):
+        for i in range(0, 9, 3):
+            print(f"{board[i]} | {board[i+1]} | {board[i+2]}")
+            if i < 6:
+                print("---------")
+        time.sleep(1)
+
+    def check_winner(board, player):
+        win_conditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ]
+        for condition in win_conditions:
+            if all(board[i] == player for i in condition):
+                return True
+        return False
+
+    board = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    current_player = "X"
+
+    while True:
+        print_board(board)
+
+        if current_player == "X":  # User's turn
+            move = int(input(f"{user_name}, choose your move (1-9): ")) - 1
+            time.sleep(0.5)
+            print()
+        else:  # Bot's turn
+            print(f"{bot_name}'s thinking...")
+            time.sleep(3)
+            available_moves = [i for i, spot in enumerate(board) if spot not in ["X", "O"]]
+            move = random.choice(available_moves)
+            print(f"{bot_name} chose: {move + 1}")
+            time.sleep(1)
+
+        board[move] = current_player
+
+        if check_winner(board, current_player):
+            print_board(board)
+            if current_player == "X":
+                print(f"{user_name} wins!")
+                total_user_score += 1
+                time.sleep(1)
+                print("\nHuman wins over machine!")
+            else:
+                print(f"{bot_name} wins!")
+                total_bot_score += 1
+                time.sleep(1)
+                print("\nMachine wins over human!")
+            break
+
+        if all(spot in ["X", "O"] for spot in board):
+            print_board(board)
+            print("It's a tie!")
+            time.sleep(1)
+            break
+
+        current_player = "O" if current_player == "X" else "X"
+
+    return total_user_score, total_bot_score
+
+# Function: Play Game - Math Quiz
+def play_math_quiz(user_name, total_user_score, total_bot_score, num_questions=5):
+    print(f"\n\nAlright, {user_name}, let's test your basic math. I'll ask you five questions.")
+    time.sleep(1)
+
+    score = 0
+    for question_num in range(1, num_questions + 1):
+        time.sleep(1)
+        print(f"\nQuestion {question_num}:")
+        time.sleep(1)
+
+        num1 = random.randint(1, 20)
+        num2 = random.randint(1, 20)
+        operation = random.choice(["+", "-", "*", "/"])
+
+        if operation == "+":
+            answer = num1 + num2
+        elif operation == "-":
+            answer = num1 - num2
+        elif operation == "*":
+            answer = num1 * num2
+        elif operation == "/":
+            answer = round(num1 / num2, 2)
+
+        print(f"What is {num1} {operation} {num2}?")
+        time.sleep(1)
+        user_answer = float(input("Your answer: "))
+        time.sleep(1)
+
+        if user_answer == answer:
+            print("\nCorrect!")
+            score += 1
+        else:
+            print(f"\nOops! The correct answer is {answer}.")
+        time.sleep(1)
+
+    print(f"\nYour score is {score} out of {num_questions}.\n")
+    time.sleep(1)
+
+    if score > 3:
+        print(f"Great job, {user_name}. You're a human calculator!\n")
+        total_user_score += 1
+    else:
+        print(f"Oof {user_name}. Better don't leave the house without a calculator.\n")
+        total_bot_score += 1
+    time.sleep(1)
+
+    return total_user_score, total_bot_score
+
+# Main Code
+user_name = greet_user()
+first_round = True
+total_user_score = 0
+total_bot_score = 0
+numbers = list(range(1, 11))
+max_tries = 3
+max_rounds = 3
+
+while True:
+    if first_round:
+        print("These are the games I know: ")
+        first_round = False
+    else:
+        print("\n\nGreat! Here is my game list again: ")
+
+    time.sleep(1)
+    show_games(games)
+    game_choice = choose_game()
+
+    if game_choice == "guess the number":
+        total_user_score, total_bot_score = play_guess_the_number(user_name, total_user_score, total_bot_score, numbers, max_tries)
+    elif game_choice == "rock, paper, scissors":
+        total_user_score, total_bot_score = play_rps(user_name, total_user_score, total_bot_score, max_rounds)
+    elif game_choice == "tic tac toe":
+        total_user_score, total_bot_score = play_tic_tac_toe(user_name, total_user_score, total_bot_score)
+    elif game_choice == "math quiz":
+        total_user_score, total_bot_score = play_math_quiz(user_name, total_user_score, total_bot_score)
+
+    show_score(user_name, total_user_score, total_bot_score)
+    play_again = play_again_prompt()
+
+    if play_again == "no":
+        show_score(user_name, total_user_score, total_bot_score, is_final=True)
+        time.sleep(1)
+
+        if total_user_score > total_bot_score:
+            print(f"{user_name} is today's winner! Congrats!")
+            time.sleep(1)
+            print("\nVictory is yours, human! :-)")
+        elif total_user_score < total_bot_score:
+            print(f"{bot_name} is today's winner!")
+            time.sleep(1)
+            print("\nHaha, the machine wins again! Better luck next time, human! ;-)")
+        else:
+            print("\nIt's a draw! Well fought, human and bot alike!")
+            time.sleep(1)
+
+        print(f"\nThanks for playing, {user_name}! Hope you had fun. Have a nice day!")
+        time.sleep(1)
+        break
